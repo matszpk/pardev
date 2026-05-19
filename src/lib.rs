@@ -3,6 +3,7 @@ use aligned_vec::*;
 
 use std::ops::{Range, RangeFrom};
 
+pub use rayon;
 pub mod cpu;
 #[cfg(feature = "cuda")]
 pub use cudarc;
