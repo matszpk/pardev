@@ -28,7 +28,6 @@ cuda-11040 = ["cudarc/cuda-11040"]
 
 [dependencies]
 aligned-vec = "0.6"
-thiserror = "2.0"
 rayon = "1.11"
 opencl3 = { version = "0.11", optional = true }
 cudarc = { version = "0.19", features = ["std", "driver", "nvrtc"], optional = true }
