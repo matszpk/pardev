@@ -11,8 +11,6 @@ use std::mem::size_of;
 use std::ops::Deref;
 use std::sync::Arc;
 
-// TODO: Fix OpenCLDataHolder - for zero length ranges.
-
 /// OpenCL Data reader.
 ///
 /// See more in [DataReader].
@@ -220,6 +218,22 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
         };
         newdh.fill(T::default())?;
         Ok(newdh)
+    }
+
+    pub unsafe fn new_uninit(
+        len: usize,
+        context: Arc<Context>,
+        cmd_queue: Arc<CommandQueue>,
+        flags: cl_mem_flags,
+    ) -> Result<OpenCLDataHolder<T>, ClError> {
+        let buffer = unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
+        Ok(Self {
+            len,
+            context,
+            cmd_queue,
+            buffer,
+            range: 0..len,
+        })
     }
 
     pub fn new_from_slice(
@@ -761,6 +775,16 @@ impl<T: Copy + Default> DataCreator<T, OpenCLDataHolder<T>> for OpenCLDeviceObje
             self.cmd_queue.clone(),
             CL_MEM_READ_WRITE,
         )?)
+    }
+    unsafe fn new_data_uninit(&self, len: usize) -> Result<OpenCLDataHolder<T>, Self::ErrorType> {
+        Ok(unsafe {
+            OpenCLDataHolder::new_uninit(
+                len,
+                self.context.clone(),
+                self.cmd_queue.clone(),
+                CL_MEM_READ_WRITE,
+            )?
+        })
     }
     fn data_from_slice(&self, d: &[T]) -> Result<OpenCLDataHolder<T>, Self::ErrorType> {
         Ok(OpenCLDataHolder::new_from_slice(

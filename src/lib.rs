@@ -178,8 +178,8 @@ pub trait RangedData {
 
 pub trait DataCreator<T, D: DataHolder<T>> {
     type ErrorType;
-    // len in 32-bit words
     fn new_data(&self, len: usize) -> Result<D, Self::ErrorType>;
+    unsafe fn new_data_uninit(&self, len: usize) -> Result<D, Self::ErrorType>;
     fn data_from_avec(&self, d: AVec<T>) -> Result<D, Self::ErrorType>;
     fn data_from_slice(&self, d: &[T]) -> Result<D, Self::ErrorType>;
 }

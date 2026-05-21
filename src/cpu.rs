@@ -384,8 +384,10 @@ impl DeviceObject for CPUDeviceObject {}
 
 impl<T: Copy + Default> DataCreator<T, CPUDataHolder<T>> for CPUDeviceObject {
     type ErrorType = Infallible;
-    // len in 32-bit words
     fn new_data(&self, len: usize) -> Result<CPUDataHolder<T>, Self::ErrorType> {
+        Ok(CPUDataHolder::<T>::new(len))
+    }
+    unsafe fn new_data_uninit(&self, len: usize) -> Result<CPUDataHolder<T>, Self::ErrorType> {
         Ok(CPUDataHolder::<T>::new(len))
     }
     fn data_from_slice(&self, d: &[T]) -> Result<CPUDataHolder<T>, Self::ErrorType> {

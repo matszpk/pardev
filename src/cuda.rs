@@ -5,8 +5,6 @@ use cudarc::driver::{DeviceRepr, ValidAsZeroBits};
 use cudarc::driver::{DriverError, PinnedHostSlice};
 use std::sync::Arc;
 
-// TODO: Fix CudaCLDataHolder - for zero length ranges.
-
 /// CUDA Data reader.
 ///
 /// See more in [DataReader].
@@ -181,6 +179,20 @@ impl<T: DeviceRepr + ValidAsZeroBits> CudaDataHolder<T> {
         stream: Arc<CudaStream>,
     ) -> Result<CudaDataHolder<T>, DriverError> {
         let buffer = stream.alloc_zeros::<T>(len)?;
+        Ok(Self {
+            len,
+            context,
+            stream,
+            buffer,
+            range: 0..len,
+        })
+    }
+    pub unsafe fn new_uninit(
+        len: usize,
+        context: Arc<CudaContext>,
+        stream: Arc<CudaStream>,
+    ) -> Result<CudaDataHolder<T>, DriverError> {
+        let buffer = unsafe { stream.alloc::<T>(len)? };
         Ok(Self {
             len,
             context,
@@ -637,6 +649,9 @@ impl<T: Default + Copy + DeviceRepr + ValidAsZeroBits> DataCreator<T, CudaDataHo
             self.context.clone(),
             self.stream.clone(),
         )?)
+    }
+    unsafe fn new_data_uninit(&self, len: usize) -> Result<CudaDataHolder<T>, Self::ErrorType> {
+        Ok(unsafe { CudaDataHolder::new_uninit(len, self.context.clone(), self.stream.clone())? })
     }
     fn data_from_slice(&self, d: &[T]) -> Result<CudaDataHolder<T>, Self::ErrorType> {
         Ok(CudaDataHolder::new_from_slice(
