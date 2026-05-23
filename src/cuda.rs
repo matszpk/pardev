@@ -178,6 +178,7 @@ impl<T: DeviceRepr + ValidAsZeroBits> CudaDataHolder<T> {
         context: Arc<CudaContext>,
         stream: Arc<CudaStream>,
     ) -> Result<CudaDataHolder<T>, DriverError> {
+        assert_ne!(len, 0);
         let buffer = stream.alloc_zeros::<T>(len)?;
         Ok(Self {
             len,
@@ -192,6 +193,7 @@ impl<T: DeviceRepr + ValidAsZeroBits> CudaDataHolder<T> {
         context: Arc<CudaContext>,
         stream: Arc<CudaStream>,
     ) -> Result<CudaDataHolder<T>, DriverError> {
+        assert_ne!(len, 0);
         let buffer = unsafe { stream.alloc::<T>(len)? };
         Ok(Self {
             len,
@@ -207,6 +209,7 @@ impl<T: DeviceRepr + ValidAsZeroBits> CudaDataHolder<T> {
         stream: Arc<CudaStream>,
     ) -> Result<CudaDataHolder<T>, DriverError> {
         let len = data.len();
+        assert_ne!(len, 0);
         let buffer = stream.clone_htod(data)?;
         Ok(Self {
             len,

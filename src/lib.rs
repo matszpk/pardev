@@ -45,7 +45,12 @@ pub trait NewFromDeviceObjectWith2Params<D: DeviceObject, T, T2> {
 
 pub trait NewFromDeviceObjectWith3Params<D: DeviceObject, T, T2, T3> {
     type Error;
-    fn new_from_devobject(devobj: &D, param0: T, param1: T2, param2: T3) -> Result<Self, Self::Error>
+    fn new_from_devobject(
+        devobj: &D,
+        param0: T,
+        param1: T2,
+        param2: T3,
+    ) -> Result<Self, Self::Error>
     where
         Self: Sized;
 }
@@ -119,6 +124,10 @@ pub trait DataSlice<T> {
     fn copy_to_slice(&self, data: &mut [T]) -> Result<(), Self::ErrorType>;
     /// Index - get value from position
     fn index(&self, pos: usize) -> Result<T, Self::ErrorType>;
+    // if empty
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
 }
 
 /// Data map interface

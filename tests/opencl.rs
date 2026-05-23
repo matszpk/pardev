@@ -695,5 +695,7 @@ mod tests {
         let mut out = [];
         data.copy_to_slice(&mut out).unwrap();
         data.copy_from_slice(&out).unwrap();
+        let datard = data.get().unwrap();
+        assert_eq!(0, datard.get().len());
     }
 }
