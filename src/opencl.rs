@@ -208,6 +208,7 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
         cmd_queue: Arc<CommandQueue>,
         flags: cl_mem_flags,
     ) -> Result<OpenCLDataHolder<T>, ClError> {
+        assert_ne!(len, 0);
         let buffer = unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
         let mut newdh = Self {
             len,
@@ -226,6 +227,7 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
         cmd_queue: Arc<CommandQueue>,
         flags: cl_mem_flags,
     ) -> Result<OpenCLDataHolder<T>, ClError> {
+        assert_ne!(len, 0);
         let buffer = unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
         Ok(Self {
             len,
@@ -243,6 +245,7 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
         flags: cl_mem_flags,
     ) -> Result<OpenCLDataHolder<T>, ClError> {
         let len = data.len();
+        assert_ne!(len, 0);
         let mut buffer =
             unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
         unsafe {
