@@ -20,7 +20,7 @@ pub mod opencl;
 // Zero length data holders are not allowed.
 // Zero length data slices are allowed.
 // Setting zero length ranges to data objects is allowed.
-// Copying data objects to new data holders are not allowed.
+// Copying data objects to new data holders is not allowed.
 
 //
 // Device interface
