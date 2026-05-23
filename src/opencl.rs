@@ -628,25 +628,24 @@ impl<T: Copy + Default> DataHolder<T> for OpenCLDataHolder<T> {
     type ErrorType = ClError;
     fn copy(&self) -> Result<Self, ClError> {
         let len = self.len();
+        assert_ne!(len, 0);
         let mut new = Self::new(
             len,
             self.context.clone(),
             self.cmd_queue.clone(),
             CL_MEM_READ_WRITE,
         )?;
-        if len != 0 {
-            unsafe {
-                self.cmd_queue.enqueue_copy_buffer(
-                    &self.buffer,
-                    &mut new.buffer,
-                    self.range.start * size_of::<T>(),
-                    0,
-                    len * size_of::<T>(),
-                    &[],
-                )?;
-            }
-            self.cmd_queue.finish()?;
+        unsafe {
+            self.cmd_queue.enqueue_copy_buffer(
+                &self.buffer,
+                &mut new.buffer,
+                self.range.start * size_of::<T>(),
+                0,
+                len * size_of::<T>(),
+                &[],
+            )?;
         }
+        self.cmd_queue.finish()?;
         Ok(new)
     }
     fn release(self) -> Result<AVec<T>, ClError> {

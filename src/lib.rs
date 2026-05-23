@@ -16,6 +16,12 @@ pub use opencl3;
 #[cfg(feature = "opencl")]
 pub mod opencl;
 
+// Info about zero length slices and data holders.
+// Zero length data holders are not allowed.
+// Zero length data slices are allowed.
+// Setting zero length ranges to data objects is allowed.
+// Copying data objects to new data holders are not allowed.
+
 //
 // Device interface
 //

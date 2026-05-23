@@ -97,6 +97,7 @@ impl<T: Copy + Default> CPUDataHolder<T> {
     /// Creates new CPU data holder with data from vector.
     #[inline]
     pub fn new(len: usize) -> Self {
+        assert_ne!(0, len);
         Self {
             buffer: avec![T::default(); len],
             range: 0..len,
@@ -105,6 +106,7 @@ impl<T: Copy + Default> CPUDataHolder<T> {
     #[inline]
     pub fn new_from_avec(data: AVec<T>) -> Self {
         let len = data.len();
+        assert_ne!(0, len);
         Self {
             buffer: data,
             range: 0..len,
@@ -113,6 +115,7 @@ impl<T: Copy + Default> CPUDataHolder<T> {
     /// Creates new CPU data holder with data from slice.
     pub fn new_from_slice(data: &[T]) -> Self {
         let len = data.len();
+        assert_ne!(0, len);
         Self {
             buffer: AVec::from_slice(aligned_vec::CACHELINE_ALIGN, data),
             range: 0..len,
@@ -294,6 +297,7 @@ impl<T: Copy + Default> DataSliceMut<T> for CPUDataHolder<T> {
 impl<T: Copy + Default> DataHolder<T> for CPUDataHolder<T> {
     type ErrorType = Infallible;
     fn copy(&self) -> Result<Self, Infallible> {
+        assert!(!self.range.is_empty());
         Ok(Self::new_from_slice(&self.buffer[self.range.clone()]))
     }
     fn release(self) -> Result<AVec<T>, Infallible> {

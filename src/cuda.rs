@@ -524,6 +524,7 @@ impl<T: Default + Copy + DeviceRepr + ValidAsZeroBits> DataHolder<T> for CudaDat
         let view = self.buffer.slice(self.range.clone());
         let newbuffer = self.stream.clone_dtod(&view)?;
         let len = self.len();
+        assert_ne!(len, 0);
         Ok(Self {
             len,
             context: self.context.clone(),
