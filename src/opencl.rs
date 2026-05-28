@@ -140,6 +140,7 @@ pub struct OpenCLDataHolder<T> {
     len: usize,
     context: Arc<Context>,
     cmd_queue: Arc<CommandQueue>,
+    cl12: bool,
     pub(crate) buffer: Buffer<T>,
     pub(crate) range: Range<usize>,
 }
@@ -198,6 +199,15 @@ pub trait OpenCLDataBufferHandlerMut<T> {
 
 const FILL_BUFFER_LEN: usize = 1024;
 
+fn check_opencl_device_version(cmd_queue: &CommandQueue) -> Result<bool, ClError> {
+    let device = Device::new(cmd_queue.device()?);
+    let clversion = device.version()?;
+    let cl12 = !clversion.starts_with("OpenCL 1.0")
+        && clversion != "OpenCL 1.1"
+        && !clversion.starts_with("OpenCL 1.1 ");
+    Ok(cl12)
+}
+
 impl<T: Copy + Default> OpenCLDataHolder<T> {
     /// Creates new OpenCL data holder with `len` length. `context` is OpenCL context,
     /// `cmd_queue` is OpenCL command queue tied with context.
@@ -210,10 +220,12 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
     ) -> Result<OpenCLDataHolder<T>, ClError> {
         assert_ne!(len, 0);
         let buffer = unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
+        let cl12 = check_opencl_device_version(&cmd_queue)?;
         let mut newdh = Self {
             len,
             context,
             cmd_queue,
+            cl12,
             buffer,
             range: 0..len,
         };
@@ -229,10 +241,12 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
     ) -> Result<OpenCLDataHolder<T>, ClError> {
         assert_ne!(len, 0);
         let buffer = unsafe { Buffer::create(context.deref(), flags, len, std::ptr::null_mut())? };
+        let cl12 = check_opencl_device_version(&cmd_queue)?;
         Ok(Self {
             len,
             context,
             cmd_queue,
+            cl12,
             buffer,
             range: 0..len,
         })
@@ -251,10 +265,12 @@ impl<T: Copy + Default> OpenCLDataHolder<T> {
         unsafe {
             cmd_queue.enqueue_write_buffer(&mut buffer, CL_BLOCKING, 0, &data, &[])?;
         }
+        let cl12 = check_opencl_device_version(&cmd_queue)?;
         Ok(Self {
             len,
             context,
             cmd_queue,
+            cl12,
             buffer,
             range: 0..len,
         })
@@ -524,9 +540,10 @@ impl<'a, T: Copy> DataSliceMut<T> for OpenCLDataSliceMut<'a, T> {
         }
         let dh = self.dh_handle_mut();
         let tsize = size_of::<T>();
-        if [1, 2, 4, 8, 16, 32, 64, 128]
-            .into_iter()
-            .any(|x| x == tsize)
+        if dh.cl12
+            && [1, 2, 4, 8, 16, 32, 64, 128]
+                .into_iter()
+                .any(|x| x == tsize)
         {
             unsafe {
                 dh.cmd_queue.enqueue_fill_buffer(
@@ -593,9 +610,10 @@ impl<T: Copy> DataSliceMut<T> for OpenCLDataHolder<T> {
         }
         let dh = self.dh_handle_mut();
         let tsize = size_of::<T>();
-        if [1, 2, 4, 8, 16, 32, 64, 128]
-            .into_iter()
-            .any(|x| x == tsize)
+        if dh.cl12
+            && [1, 2, 4, 8, 16, 32, 64, 128]
+                .into_iter()
+                .any(|x| x == tsize)
         {
             unsafe {
                 dh.cmd_queue.enqueue_fill_buffer(
