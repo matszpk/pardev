@@ -61,6 +61,19 @@ pub trait NewFromDeviceObjectWith3Params<D: DeviceObject, T, T2, T3> {
         Self: Sized;
 }
 
+pub trait NewFromDeviceObjectWith4Params<D: DeviceObject, T, T2, T3, T4> {
+    type Error;
+    fn new_from_devobject(
+        devobj: &D,
+        param0: T,
+        param1: T2,
+        param2: T3,
+        param3: T4,
+    ) -> Result<Self, Self::Error>
+    where
+        Self: Sized;
+}
+
 pub unsafe trait UnsafeNewFromDeviceObject<D: DeviceObject> {
     type Error;
     unsafe fn new_from_devobject(devobj: &D) -> Result<Self, Self::Error>
@@ -89,6 +102,19 @@ pub unsafe trait UnsafeNewFromDeviceObjectWith3Params<D: DeviceObject, T, T2, T3
         param0: T,
         param1: T2,
         param2: T3,
+    ) -> Result<Self, Self::Error>
+    where
+        Self: Sized;
+}
+
+pub unsafe trait UnsafeNewFromDeviceObjectWith4Params<D: DeviceObject, T, T2, T3, T4> {
+    type Error;
+    unsafe fn new_from_devobject(
+        devobj: &D,
+        param0: T,
+        param1: T2,
+        param2: T3,
+        param3: T4,
     ) -> Result<Self, Self::Error>
     where
         Self: Sized;
