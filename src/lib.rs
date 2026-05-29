@@ -16,11 +16,16 @@ pub use opencl3;
 #[cfg(feature = "opencl")]
 pub mod opencl;
 
-// Info about zero length slices and data holders.
+// IMPORTANT: Info about zero length slices and data holders.
 // Zero length data holders are not allowed.
 // Zero length data slices are allowed.
 // Setting zero length ranges to data objects is allowed.
 // Copying data objects to new data holders is not allowed.
+
+// IMPORTANT: Setting range of data holders and data slices:
+// Given range embraces whole original data holder range.
+// If data holder is 100 element data. Data slice that set range 10..50 and new range
+// is 10 to 49 elements of original data holder regardless previous range of data slice.
 
 //
 // Device interface
