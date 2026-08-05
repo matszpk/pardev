@@ -1,5 +1,5 @@
 pub use aligned_vec;
-use aligned_vec::*;
+use aligned_vec::{ConstAlign, avec};
 
 use std::ops::{Range, RangeFrom};
 
@@ -30,6 +30,10 @@ pub mod opencl;
 //
 // Device interface
 //
+
+pub const SAFE_ALIGN: usize = 256;
+
+pub type AVec<T> = aligned_vec::AVec<T, ConstAlign<SAFE_ALIGN>>;
 
 pub trait DeviceObject {}
 

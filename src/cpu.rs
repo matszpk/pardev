@@ -2,6 +2,8 @@ use super::*;
 
 use std::convert::Infallible;
 
+const SAFE_ALIGN: usize = 256;
+
 // CPU Data Handler
 
 /// CPU Data reader.
@@ -99,7 +101,7 @@ impl<T: Copy + Default> CPUDataHolder<T> {
     pub fn new(len: usize) -> Self {
         assert_ne!(0, len);
         Self {
-            buffer: avec![T::default(); len],
+            buffer: avec![[SAFE_ALIGN]| T::default(); len],
             range: 0..len,
         }
     }
@@ -117,7 +119,7 @@ impl<T: Copy + Default> CPUDataHolder<T> {
         let len = data.len();
         assert_ne!(0, len);
         Self {
-            buffer: AVec::from_slice(aligned_vec::CACHELINE_ALIGN, data),
+            buffer: AVec::from_slice(SAFE_ALIGN, data),
             range: 0..len,
         }
     }
@@ -305,7 +307,7 @@ impl<T: Copy + Default> DataHolder<T> for CPUDataHolder<T> {
             Ok(self.buffer)
         } else {
             Ok(AVec::from_slice(
-                CACHELINE_ALIGN,
+                SAFE_ALIGN,
                 &self.buffer[self.range.clone()],
             ))
         }

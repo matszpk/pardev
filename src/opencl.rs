@@ -670,7 +670,7 @@ impl<T: Copy + Default> DataHolder<T> for OpenCLDataHolder<T> {
         Ok(new)
     }
     fn release(self) -> Result<AVec<T>, ClError> {
-        let mut out = avec![T::default(); self.len()];
+        let mut out = avec![[SAFE_ALIGN]| T::default(); self.len()];
         if !out.is_empty() {
             unsafe {
                 self.cmd_queue.enqueue_read_buffer(

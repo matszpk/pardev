@@ -534,7 +534,7 @@ impl<T: Default + Copy + DeviceRepr + ValidAsZeroBits> DataHolder<T> for CudaDat
         })
     }
     fn release(self) -> Result<AVec<T>, DriverError> {
-        let mut out = avec![T::default(); self.len()];
+        let mut out = avec![[SAFE_ALIGN]| T::default(); self.len()];
         let view = self.buffer.slice(self.range.clone());
         let outslice = out.as_mut_slice();
         self.stream.memcpy_dtoh(&view, outslice)?;
