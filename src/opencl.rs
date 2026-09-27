@@ -145,6 +145,19 @@ pub struct OpenCLDataHolder<T> {
     pub(crate) range: Range<usize>,
 }
 
+impl<T> OpenCLDataHolder<T> {
+    pub fn context(&self) -> Arc<Context> {
+        self.context.clone()
+    }
+    pub fn cmd_queue(&self) -> Arc<CommandQueue> {
+        self.cmd_queue.clone()
+    }
+    pub fn set_cmd_queue(&mut self, new_cmd_queue: Arc<CommandQueue>) {
+        assert!(new_cmd_queue.context().unwrap() == self.context.get());
+        self.cmd_queue = new_cmd_queue;
+    }
+}
+
 pub struct OpenCLDataSlice<'a, T> {
     dh: &'a OpenCLDataHolder<T>,
     range: Range<usize>,

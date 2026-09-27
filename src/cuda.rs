@@ -120,6 +120,19 @@ pub struct CudaDataHolder<T> {
     pub(crate) range: Range<usize>,
 }
 
+impl<T> CudaDataHolder<T> {
+    pub fn context(&self) -> Arc<CudaContext> {
+        self.context.clone()
+    }
+    pub fn stream(&self) -> Arc<CudaStream> {
+        self.stream.clone()
+    }
+    pub fn set_stream(&mut self, new_stream: Arc<CudaStream>) {
+        assert!(new_stream.context().cu_ctx() == self.context.cu_ctx());
+        self.stream = new_stream;
+    }
+}
+
 pub struct CudaDataSlice<'a, T> {
     dh: &'a CudaDataHolder<T>,
     range: Range<usize>,
