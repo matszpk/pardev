@@ -786,6 +786,7 @@ impl OpenCLDeviceObject {
         context: Arc<Context>,
         cmd_queue: Arc<CommandQueue>,
     ) -> Result<Self, ClError> {
+        assert!(cmd_queue.context()? == context.get());
         Ok(Self { context, cmd_queue })
     }
 

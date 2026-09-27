@@ -636,13 +636,15 @@ impl CudaDeviceObject {
         Self::new_from_context(context)
     }
     pub fn new_from_context(context: Arc<CudaContext>) -> Result<Self, DriverError> {
-        let stream = context.default_stream();
+        // behaviour like in OpenCL
+        let stream = context.new_stream()?;
         Ok(Self { context, stream })
     }
     pub fn new_from_context_and_stream(
         context: Arc<CudaContext>,
         stream: Arc<CudaStream>,
     ) -> Result<Self, DriverError> {
+        assert!(stream.context().cu_ctx() == context.cu_ctx());
         Ok(Self { context, stream })
     }
 
