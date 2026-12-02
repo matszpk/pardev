@@ -1,4 +1,6 @@
 //! The simple library that provides generic interface to device memory.
+//! Name of this library is shortcut from 'parallel device' - parallel device memory.
+//!
 //! The library provides interface for CPU device, OpenCL device and CUDA device.
 //! The library provides reading and writing device memory, memory mapping and
 //! memory creation. This library uses `opencl3` library to access OpenCL devices and `cudarc`
