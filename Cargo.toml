@@ -32,3 +32,7 @@ aligned-vec = "0.6"
 rayon = "1.11"
 opencl3 = { version = "0.11", optional = true }
 cudarc = { version = "0.19", features = ["std", "driver", "nvrtc"], optional = true }
+
+[package.metadata.docs.rs]
+features = ["opencl", "cuda", "cuda-13010"]
+rustdoc-args = ["--cfg", "docsrs"]
