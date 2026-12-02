@@ -1,3 +1,5 @@
+//! This module provides data interface for host CUDA devices.
+
 use super::*;
 
 use cudarc::driver::{CudaContext, CudaSlice, CudaStream, CudaView, CudaViewMut};
@@ -133,11 +135,13 @@ impl<T> CudaDataHolder<T> {
     }
 }
 
+/// CUDA Data slice.
 pub struct CudaDataSlice<'a, T> {
     dh: &'a CudaDataHolder<T>,
     range: Range<usize>,
 }
 
+/// Mutable CUDA Data slice.
 pub struct CudaDataSliceMut<'a, T> {
     dh: &'a mut CudaDataHolder<T>,
     range: Range<usize>,
@@ -178,10 +182,14 @@ impl<'a, T> CudaDHHandlerMut<T> for CudaDataSliceMut<'a, T> {
     }
 }
 
+/// Interface to get CUDA view (slice).
 pub trait CudaDataSliceHandler<T> {
+    /// Returns CUDA slice.
     unsafe fn slice(&self) -> CudaView<'_, T>;
 }
+/// Interface to get mutable CUDA view (slice).
 pub trait CudaDataSliceHandlerMut<T> {
+    /// Returns mutable CUDA slice.
     unsafe fn slice_mut(&mut self) -> CudaViewMut<'_, T>;
 }
 
@@ -610,16 +618,26 @@ impl<'a, T> RangedData for CudaDataSliceMut<'a, T> {
     }
 }
 
+/// CUDA Data reader for u32 elements.
 pub type CudaDataReader32<'a> = CudaDataReader<'a, u32>;
+/// CUDA Data writer for u32 elements.
 pub type CudaDataWriter32<'a> = CudaDataWriter<'a, u32>;
+/// CUDA Data holder for u32 elements.
 pub type CudaDataHolder32 = CudaDataHolder<u32>;
+/// CUDA Data slice for u32 elements.
 pub type CudaDataSlice32<'a> = CudaDataSlice<'a, u32>;
+/// Mutable CUDA Data slice for u32 elements.
 pub type CudaDataSliceMut32<'a> = CudaDataSliceMut<'a, u32>;
 
+/// CUDA Data reader for u64 elements.
 pub type CudaDataReader64<'a> = CudaDataReader<'a, u64>;
+/// CUDA Data writer for u64 elements.
 pub type CudaDataWriter64<'a> = CudaDataWriter<'a, u64>;
+/// CUDA Data holder for u64 elements.
 pub type CudaDataHolder64 = CudaDataHolder<u64>;
+/// CUDA Data slice for u64 elements.
 pub type CudaDataSlice64<'a> = CudaDataSlice<'a, u64>;
+/// Mutable CUDA Data slice for u64 elements.
 pub type CudaDataSliceMut64<'a> = CudaDataSliceMut<'a, u64>;
 
 // Device object
@@ -631,15 +649,18 @@ pub struct CudaDeviceObject {
 }
 
 impl CudaDeviceObject {
+    /// Creates device object from CUDA device ordinal.
     pub fn new(device_ordinal: usize) -> Result<Self, DriverError> {
         let context = CudaContext::new(device_ordinal)?;
         Self::new_from_context(context)
     }
+    /// Creates device object from CUDA context.
     pub fn new_from_context(context: Arc<CudaContext>) -> Result<Self, DriverError> {
         // behaviour like in OpenCL
         let stream = context.new_stream()?;
         Ok(Self { context, stream })
     }
+    /// Creates device object from CUDA context and CUDA stream.
     pub fn new_from_context_and_stream(
         context: Arc<CudaContext>,
         stream: Arc<CudaStream>,
@@ -648,9 +669,11 @@ impl CudaDeviceObject {
         Ok(Self { context, stream })
     }
 
+    /// Returns CUDA context.
     pub fn context(&self) -> Arc<CudaContext> {
         self.context.clone()
     }
+    /// Returns CUDA stream.
     pub fn stream(&self) -> Arc<CudaStream> {
         self.stream.clone()
     }

@@ -1,3 +1,5 @@
+//! This module provides data interface for host CPU.
+
 use super::*;
 
 use std::convert::Infallible;
@@ -50,11 +52,13 @@ pub struct CPUDataHolder<T> {
     range: Range<usize>,
 }
 
+/// CPU Data slice.
 pub struct CPUDataSlice<'a, T> {
     dh: &'a CPUDataHolder<T>,
     range: Range<usize>,
 }
 
+/// Mutable CPU Data slice.
 pub struct CPUDataSliceMut<'a, T> {
     dh: &'a mut CPUDataHolder<T>,
     range: Range<usize>,
@@ -371,18 +375,29 @@ impl<'a, T: Copy + Default> RangedData for CPUDataSliceMut<'a, T> {
     }
 }
 
+/// CPU Data reader for u32 elements.
 pub type CPUDataReader32<'a> = CPUDataReader<'a, u32>;
+/// CPU Data writer for u32 elements.
 pub type CPUDataWriter32<'a> = CPUDataWriter<'a, u32>;
+/// CPU Data holder for u32 elements.
 pub type CPUDataHolder32 = CPUDataHolder<u32>;
+/// CPU Data slice for u32 elements.
 pub type CPUDataSlice32<'a> = CPUDataSlice<'a, u32>;
+/// Mutable CPU Data slice for u32 elements.
 pub type CPUDataSliceMut32<'a> = CPUDataSliceMut<'a, u32>;
 
+/// CPU Data reader for u64 elements.
 pub type CPUDataReader64<'a> = CPUDataReader<'a, u64>;
+/// CPU Data writer for u64 elements.
 pub type CPUDataWriter64<'a> = CPUDataWriter<'a, u64>;
+/// CPU Data holder for u64 elements.
 pub type CPUDataHolder64 = CPUDataHolder<u64>;
+/// CPU Data slice for u64 elements.
 pub type CPUDataSlice64<'a> = CPUDataSlice<'a, u64>;
+/// Mutable CPU Data slice for u64 elements.
 pub type CPUDataSliceMut64<'a> = CPUDataSliceMut<'a, u64>;
 
+/// CPU device object.
 #[derive(Clone)]
 pub struct CPUDeviceObject {}
 

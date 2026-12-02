@@ -1,3 +1,5 @@
+//! This module provides data interface for OpenCL devices.
+
 use super::*;
 
 use opencl3::command_queue::CommandQueue;
@@ -158,11 +160,13 @@ impl<T> OpenCLDataHolder<T> {
     }
 }
 
+/// OpenCL Data slice.
 pub struct OpenCLDataSlice<'a, T> {
     dh: &'a OpenCLDataHolder<T>,
     range: Range<usize>,
 }
 
+/// Mutable OpenCL Data slice.
 pub struct OpenCLDataSliceMut<'a, T> {
     dh: &'a mut OpenCLDataHolder<T>,
     range: Range<usize>,
@@ -203,10 +207,14 @@ impl<'a, T> OpenCLDHHandlerMut<T> for OpenCLDataSliceMut<'a, T> {
     }
 }
 
+/// Interface to get OpenCL buffer.
 pub trait OpenCLDataBufferHandler<T> {
+    /// Returns OpenCL buffer.
     unsafe fn buffer(&self) -> &Buffer<T>;
 }
+/// Interface to get mutable OpenCL buffer.
 pub trait OpenCLDataBufferHandlerMut<T> {
+    /// Returns mutable OpenCL buffer.
     unsafe fn buffer_mut(&mut self) -> &mut Buffer<T>;
 }
 
@@ -752,20 +760,31 @@ impl<'a, T> RangedData for OpenCLDataSliceMut<'a, T> {
     }
 }
 
+/// OpenCL Data reader for u32 elements.
 pub type OpenCLDataReader32<'a> = OpenCLDataReader<'a, u32>;
+/// OpenCL Data writer for u32 elements.
 pub type OpenCLDataWriter32<'a> = OpenCLDataWriter<'a, u32>;
+/// OpenCL Data holder for u32 elements.
 pub type OpenCLDataHolder32 = OpenCLDataHolder<u32>;
+/// OpenCL Data slice for u32 elements.
 pub type OpenCLDataSlice32<'a> = OpenCLDataSlice<'a, u32>;
+/// Mutable OpenCL Data slice for u32 elements.
 pub type OpenCLDataSliceMut32<'a> = OpenCLDataSliceMut<'a, u32>;
 
+/// OpenCL Data reader for u64 elements.
 pub type OpenCLDataReader64<'a> = OpenCLDataReader<'a, u64>;
+/// OpenCL Data writer for u64 elements.
 pub type OpenCLDataWriter64<'a> = OpenCLDataWriter<'a, u64>;
+/// OpenCL Data holder for u64 elements.
 pub type OpenCLDataHolder64 = OpenCLDataHolder<u64>;
+/// OpenCL Data slice for u64 elements.
 pub type OpenCLDataSlice64<'a> = OpenCLDataSlice<'a, u64>;
+/// Mutable OpenCL Data slice for u64 elements.
 pub type OpenCLDataSliceMut64<'a> = OpenCLDataSliceMut<'a, u64>;
 
 // Device object
 
+/// OpenCL device object.
 #[derive(Clone)]
 pub struct OpenCLDeviceObject {
     context: Arc<Context>,
@@ -773,15 +792,18 @@ pub struct OpenCLDeviceObject {
 }
 
 impl OpenCLDeviceObject {
+    /// Creates new device object from OpenCL device.
     pub fn new(device: &Device) -> Result<Self, ClError> {
         let context = Arc::new(Context::from_device(device)?);
         Self::new_from_context(context)
     }
+    /// Creates new device object from OpenCL context.
     pub fn new_from_context(context: Arc<Context>) -> Result<Self, ClError> {
         let cmd_queue =
             Arc::new(unsafe { CommandQueue::create(&context, context.default_device(), 0)? });
         Ok(Self { context, cmd_queue })
     }
+    /// Creates new device object from OpenCL context and OpenCL command queue.
     pub fn new_from_context_and_cmd_queue(
         context: Arc<Context>,
         cmd_queue: Arc<CommandQueue>,
@@ -790,9 +812,11 @@ impl OpenCLDeviceObject {
         Ok(Self { context, cmd_queue })
     }
 
+    /// Returns OpenCL context for this device object.
     pub fn context(&self) -> Arc<Context> {
         self.context.clone()
     }
+    /// Returns OpenCL command queue for this device object.
     pub fn cmd_queue(&self) -> Arc<CommandQueue> {
         self.cmd_queue.clone()
     }
